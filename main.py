@@ -148,11 +148,6 @@ async def step_payment(message: Message, st: state.UserState):
     booking = state.create_booking(message.from_id, st.draft)
     slot = await state.hold_slot(booking.slot_id, booking.id, HOLD_MIN)
     if not slot:
-        # Если слот занят, принудительно освобождаем его для теста
-        await state.release_slot(booking.id)
-        slot = await state.hold_slot(booking.slot_id, booking.id, HOLD_MIN)
-    
-    if not slot:
         await send_message(message, texts.SLOT_TAKEN, keyboard=kb.kb_main())
         st.step = "main"
         return
@@ -164,7 +159,6 @@ async def step_confirm_payment(message: Message, st: state.UserState):
     if not bid_str: return
     bid = uuid.UUID(bid_str)
     
-    # 1. Сначала пишем в таблицу (чтобы данные точно улетели)
     d = st.draft
     children_names = ", ".join(d.get("children", [])) or "вашим гостям"
     
@@ -178,7 +172,6 @@ async def step_confirm_payment(message: Message, st: state.UserState):
         "total": str(state.calc_total(d))
     }))
     
-    # 2. Затем подтверждаем слот (игнорируем ошибку, чтобы бот не завис)
     await state.confirm_booking(bid)
 
     paid_header = texts.PAID_HEADER.format(name=st.name)
