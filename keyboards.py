@@ -12,7 +12,9 @@ def add_main_menu(kb: Keyboard) -> Keyboard:
     return kb
 
 def kb_main() -> str:
-    return add_main_menu(Keyboard(one_time=False, inline=False)).get_json()
+    kb = Keyboard(one_time=False, inline=False)
+    kb.add(Text("🎅 Забронировать", payload={"cmd": "book"}), color=KeyboardButtonColor.PRIMARY)
+    return add_main_menu(kb).get_json()
 
 def kb_welcome() -> str: return kb_main()
 
